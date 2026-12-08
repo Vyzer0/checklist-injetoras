@@ -36,3 +36,8 @@ td:first-child,th:first-child{text-align:left;font-weight:700}
 .okbox.no.on{border-color:var(--no);background:var(--nobg)}
 .okbox.no.on i{background:var(--no);border-color:var(--no);color:#fff}
 .tag.bad{background:var(--no);color:#fff}
+
+.sug{margin-top:10px}
+.sug .nota{margin:0 0 8px;font-size:14px;color:var(--mut)}
+.opt{display:block;width:100%;text-align:left;margin:0 0 6px;padding:12px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:600 15px Barlow,sans-serif}
+.opt.nao{color:var(--mut);font-weight:500}

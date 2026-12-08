@@ -8,7 +8,7 @@ var q=new URLSearchParams(location.search).get("inj");if(q&&q>=1&&q<=21)sel.valu
 $("sub").textContent=SHEET_URL?"Os registros vão para a planilha":"Protótipo · os dados ficam só neste aparelho";
 function agora(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
 $("hora").value=agora();
-function check(){$("send").disabled=!(res&&$("mat").value.trim()&&$("hora").value&&(res==="Aprovado"||$("obs").value.trim()))}
+function check(){$("send").disabled=!(res&&$("mat").value.trim()&&$("hora").value&&(res==="Aprovado"||$("obs").value.trim())&&!escolhendo)}
 function marcar(v){res=(res===v)?"":v;$("ok").className="okbox"+(res==="Aprovado"?" on":"");$("no").className="okbox no"+(res==="Reprovado"?" on":"");$("ok").firstChild.textContent=res==="Aprovado"?"✓":"";$("no").firstChild.textContent=res==="Reprovado"?"✗":"";check()}
 $("ok").onclick=function(){marcar("Aprovado")};$("no").onclick=function(){marcar("Reprovado")};
 ["mat","hora","obs"].forEach(function(i){$(i).addEventListener("input",check)});
@@ -56,3 +56,67 @@ function turnoDe(hhmm) {
   return turno;
 }
 $("turno").value = turnoDe(agora());
+// Matrícula: busca o nome e ajuda com matrículas abreviadas
+var tNome, escolhendo = false, opcoes = [];
+
+function nota(txt) {
+  var s = $("sug");
+  s.innerHTML = txt ? '<p class="nota">' + txt + '</p>' : "";
+  s.className = txt ? "sug" : "sug hide";
+}
+
+function aplicar(mat, nome) {
+  $("mat").value = mat;
+  $("nome").value = nome || "";
+  escolhendo = false;
+  nota(nome ? "" : "Matrícula cadastrada sem nome (pessoa desligada?).");
+  check();
+}
+
+function buscarNome() {
+  var m = $("mat").value.trim();
+  $("nome").value = "";
+  escolhendo = false;
+  nota("");
+  check();
+  clearTimeout(tNome);
+  if (!m || !SHEET_URL) return;
+  tNome = setTimeout(function () {
+    fetch(SHEET_URL + "?mat=" + encodeURIComponent(m))
+      .then(function (x) { return x.json(); })
+      .then(function (j) {
+        if ($("mat").value.trim() !== m) return;   // ignora resposta antiga
+        opcoes = (j.exato ? [j.exato] : []).concat(j.sugestoes || []);
+        if (opcoes.length === 0) { nota("Matrícula não cadastrada."); return; }
+        if (j.exato && opcoes.length === 1) { aplicar(j.exato.mat, j.exato.nome); return; }
+        escolhendo = true;
+        check();
+        if (j.total > 6) {
+          nota("Muitas matrículas terminam com esses números. Digite mais dígitos.");
+          return;
+        }
+        var h = '<p class="nota">' + (j.exato ? "Há mais de uma matrícula possível. Qual é a sua?"
+                                              : "Você quis dizer qual matrícula?") + '</p>';
+        opcoes.forEach(function (o, i) {
+          h += '<button type="button" class="opt" data-i="' + i + '">' + o.mat + " · " + (o.nome || "sem nome") + "</button>";
+        });
+        h += '<button type="button" class="opt nao" data-i="-1">Nenhuma dessas</button>';
+        $("sug").innerHTML = h;
+        $("sug").className = "sug";
+      })
+      .catch(function () { nota(""); });
+  }, 400);
+}
+
+$("sug").addEventListener("click", function (e) {
+  var i = e.target.dataset.i;
+  if (i === undefined) return;
+  if (+i === -1) {
+    escolhendo = false;
+    nota("Será registrada como digitada, sem nome.");
+    check();
+    return;
+  }
+  aplicar(opcoes[+i].mat, opcoes[+i].nome);
+});
+$("mat").addEventListener("input", buscarNome);

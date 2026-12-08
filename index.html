@@ -27,7 +27,8 @@
       <div><label for="mat">Matrícula</label><input id="mat" inputmode="numeric" placeholder="Ex.: 5535"></div>
     </div>
     <div class="row">
-      <div style="grid-column:1/-1"><label for="nome">Nome</label><input id="nome" placeholder="Opcional"></div>
+      <div style="grid-column:1/-1"><label for="nome">Nome (automático)</label><input id="nome" placeholder="Aparece ao digitar a matrícula" readonly></div>
+      <div id="sug" class="sug hide"></div>
     </div>
   </div>
   <div class="duo"><button class="okbox" id="ok" type="button"><i></i>Aprovado</button><button class="okbox no" id="no" type="button"><i></i>Reprovado</button></div>
