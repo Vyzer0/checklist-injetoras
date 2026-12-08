@@ -69,7 +69,7 @@ function aplicar(mat, nome) {
   $("mat").value = mat;
   $("nome").value = nome || "";
   escolhendo = false;
-  nota(nome ? "" : "Matrícula cadastrada sem nome (pessoa desligada?).");
+  nota(nome ? "" : "Matrícula sem nome na lista (provavelmente desligado). Confira se digitou certo.");
   check();
 }
 
